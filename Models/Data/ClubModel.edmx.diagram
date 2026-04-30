@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="e83da760dca843088cbc91c55bd9bca8" Name="Diagram1">
+        <EntityTypeShape EntityType="QuanLyCLB_DBModel.NhatKyHeThong" Width="1.5" PointX="5.75" PointY="4.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="QuanLyCLB_DBModel.PhieuThuChi" Width="1.5" PointX="3" PointY="4.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="QuanLyCLB_DBModel.SuKien" Width="1.5" PointX="3.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="QuanLyCLB_DBModel.TaiKhoan" Width="1.5" PointX="3" PointY="7.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="QuanLyCLB_DBModel.ThamGiaSuKien" Width="1.5" PointX="6" PointY="0.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="QuanLyCLB_DBModel.ThanhVien" Width="1.5" PointX="3.75" PointY="17.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="QuanLyCLB_DBModel.ThanhVienBanChuNhiem" Width="1.5" PointX="0.75" PointY="7.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="QuanLyCLB_DBModel.ThanhVienPhuTrach" Width="1.5" PointX="6" PointY="7.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="QuanLyCLB_DBModel.VanBanGiaoTiep" Width="1.5" PointX="3" PointY="14.125" IsExpanded="true" />
+        <AssociationConnector Association="QuanLyCLB_DBModel.FK__PhieuThuC__MaTKB__123EB7A3" ManuallyRouted="false" />
+        <AssociationConnector Association="QuanLyCLB_DBModel.FK__ThamGiaSu__MaSuK__151B244E" ManuallyRouted="false" />
+        <AssociationConnector Association="QuanLyCLB_DBModel.FK__ThanhVien__MaSuK__19DFD96B" ManuallyRouted="false" />
+        <AssociationConnector Association="QuanLyCLB_DBModel.FK__TaiKhoan__MaTKBC__0B91BA14" ManuallyRouted="false" />
+        <AssociationConnector Association="QuanLyCLB_DBModel.FK__ThamGiaSu__MaTha__160F4887" ManuallyRouted="false" />
+        <AssociationConnector Association="QuanLyCLB_DBModel.FK__ThanhVien__MaTKB__18EBB532" ManuallyRouted="false" />
+        <AssociationConnector Association="QuanLyCLB_DBModel.FK__VanBanGia__MaTKB__0F624AF8" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="QuanLyCLB_DBModel.ThamGiaCLB" Width="1.5" PointX="0.75" PointY="0.75" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

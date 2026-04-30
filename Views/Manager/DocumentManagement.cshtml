@@ -1,0 +1,105 @@
+﻿@model IEnumerable<QuanLy_CLBSinhVienCNTT.Models.Data.VanBanGiaoTiep>
+
+@{
+    ViewBag.Title = "Quản lý Văn bản giao tiếp";
+    Layout = "~/Views/Shared/_ManagerLayout.cshtml";
+}
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="font-weight-bold text-info"><i class="fas fa-envelope-open-text mr-2"></i>VĂN BẢN TRÌNH KHOA</h3>
+        <button class="btn btn-info square-element font-weight-bold shadow-sm" data-toggle="modal" data-target="#sendDocModal">
+            <i class="fas fa-paper-plane mr-1"></i> SOẠN VĂN BẢN MỚI
+        </button>
+    </div>
+
+    @if (TempData["SuccessMsg"] != null)
+    {
+        <div class="alert alert-success shadow-sm square-element"><i class="fas fa-check-circle mr-2"></i> @TempData["SuccessMsg"]</div>
+    }
+
+    <div class="card border-0 shadow square-element">
+        <div class="card-header bg-dark text-white font-weight-bold">
+            <i class="fas fa-history mr-2"></i>LỊCH SỬ GỬI VĂN BẢN
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Loại văn bản</th>
+                        <th>Trạng thái</th>
+                        <th>Phản hồi từ Khoa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        // ÁO GIÁP V2: Nếu DB lưu NULL hoặc rỗng, tự động coi nó là "Chờ duyệt"
+                        var safeTrangThai = string.IsNullOrWhiteSpace(item.TrangThai) ? "Chờ duyệt" : item.TrangThai.Trim();
+
+                        <tr>
+                            <td>@item.MaVanBan</td>
+                            <td><span class="badge badge-secondary p-2">@item.LoaiVanBan</span></td>
+                            <td>
+                                @if (safeTrangThai == "Chờ duyệt" || safeTrangThai == "Pending")
+                                {
+                                    <span class="text-warning font-weight-bold"><i class="fas fa-hourglass-half mr-1"></i>Đang chờ xử lý</span>
+                                }
+                                else if (safeTrangThai == "Đã duyệt" || safeTrangThai == "Approved")
+                                {
+                                    <span class="text-success font-weight-bold"><i class="fas fa-check mr-1"></i>Đã thông qua</span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger font-weight-bold"><i class="fas fa-times mr-1"></i>Bị từ chối</span>
+                                    <div class="small text-muted">(RAW: @item.TrangThai)</div>
+                                }
+                            </td>
+                            <td class="font-italic text-muted">
+                                @(item.PhanHoiKhoa ?? "Chưa có phản hồi")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="sendDocModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content square-element">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title font-weight-bold"><i class="fas fa-pen-nib mr-2"></i>SOẠN THẢO VĂN BẢN</h5>
+                <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <form action="@Url.Action("SendDocument", "Manager")" method="post">
+                <div class="modal-body p-4">
+                    <div class="row">
+                        <div class="col-md-6 form-group mb-3">
+                            <label class="font-weight-bold">Loại Văn Bản <span class="text-danger">*</span></label>
+                            <select name="LoaiVanBan" class="form-control square-element" required>
+                                <option value="Tờ trình xin phép">Tờ trình xin phép (Tổ chức sự kiện)</option>
+                                <option value="Báo cáo hoạt động">Báo cáo hoạt động (Cuối kỳ)</option>
+                                <option value="Đề xuất kinh phí">Đề xuất kinh phí</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 form-group mb-3">
+                            <label class="font-weight-bold">Nơi Nhận <span class="text-danger">*</span></label>
+                            <input type="text" name="NguoiNhan" class="form-control square-element" value="Khoa Công Nghệ Thông Tin" readonly />
+                        </div>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="font-weight-bold">Nội Dung Chi Tiết <span class="text-danger">*</span></label>
+                        <textarea name="NoiDung" class="form-control square-element" rows="5" required placeholder="Kính gửi Ban Chủ Nhiệm Khoa CNTT..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary square-element" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-info square-element font-weight-bold"><i class="fas fa-paper-plane mr-1"></i> GỬI KHOA</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

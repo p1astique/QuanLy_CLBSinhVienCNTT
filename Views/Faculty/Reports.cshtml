@@ -1,0 +1,58 @@
+﻿@{
+    ViewBag.Title = "Theo dõi báo cáo CLB";
+    Layout = "~/Views/Shared/_FacultyLayout.cshtml";
+}
+<style>
+    .badge {
+        color: #000000;
+    }
+</style>
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800" style="font-weight: bold; text-transform: uppercase;">Tiếp nhận báo cáo CLB</h1>
+</div>
+
+<div class="card border-0" style="box-shadow: 0 .15rem 1.75rem 0 rgba(58,59,69,.15); border-radius: 0;">
+    <div class="card-header bg-white font-weight-bold" style="border-bottom: 2px solid #eaecf4;">DANH SÁCH BÁO CÁO MỚI GỬI</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="bg-light text-dark">
+                    <tr>
+                        <th>Tên Câu Lạc Bộ</th>
+                        <th>Loại báo cáo</th>
+                        <th>Kỳ báo cáo</th>
+                        <th>Ngày gửi</th>
+                        <th>Tệp tin</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="font-weight-bold">CLB Lập trình (IT Club)</td>
+                        <td>Báo cáo hoạt động tháng</td>
+                        <td>Tháng 03/2026</td>
+                        <td>10/04/2026</td>
+                        <td><a href="#" class="text-primary"><i class="fas fa-file-excel"></i> BC_T3_ITClub.xlsx</a></td>
+                        <td class="text-center"><span class="badge badge-warning" style="border-radius: 0;">Chờ xem xét</span></td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-dark" style="border-radius: 0;">ĐÁNH GIÁ</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="font-weight-bold">CLB AI & Data Science</td>
+                        <td>Thống kê thành viên quý</td>
+                        <td>Quý 1/2026</td>
+                        <td>08/04/2026</td>
+                        <td><a href="#" class="text-danger"><i class="fas fa-file-pdf"></i> TK_Q1_AI.pdf</a></td>
+                        <td class="text-center"><span class="badge badge-success" style="border-radius: 0;">Đã nghiệm thu</span></td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-outline-dark" style="border-radius: 0;">XEM LẠI</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

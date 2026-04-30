@@ -1,0 +1,162 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Quản trị hệ thống</title>
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fc;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .wrapper {
+            display: flex;
+            width: 100%;
+            align-items: stretch;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            min-width: 250px;
+            max-width: 250px;
+            background-color: #4e73df;
+            color: #fff;
+        }
+
+        .sidebar-brand {
+            height: 4.375rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255,255,255,.1);
+            letter-spacing: 1px;
+        }
+
+            .sidebar-brand:hover {
+                color: #fff;
+                text-decoration: none;
+            }
+
+        .sidebar .nav-link {
+            color: rgba(255,255,255,.8);
+            font-weight: bold;
+            padding: 1rem 1.5rem;
+        }
+
+            .sidebar .nav-link:hover, .sidebar .nav-link.active {
+                color: #fff;
+                background-color: rgba(255,255,255,.1);
+            }
+
+        .content-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 4.375rem;
+            background-color: #fff;
+            box-shadow: 0 .15rem 1.75rem 0 rgba(58,59,69,.15);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 1.5rem;
+        }
+
+        .main-content {
+            padding: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .card, .btn {
+            border-radius: 0;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 .15rem 1.75rem 0 rgba(58,59,69,.15);
+        }
+    </style>
+</head>
+<body>
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    }
+
+    <div class="wrapper">
+        <nav class="sidebar flex-column">
+            <a class="sidebar-brand" href="@Url.Action("Index", "Admin")">ADMIN PANEL</a>
+            <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+                <li class="nav-item @(currentController == "Admin" && currentAction == "Dashboard" ? "active" : "")">
+                    <a class="nav-link" href="@Url.Action("Dashboard", "Admin")">
+                        <i class="fas fa-fw fa-tachometer-alt"></i>
+                        <span>Tổng quan (Dashboard)</span>
+                    </a>
+                </li>
+                <li class="nav-item @(currentController == "Admin" && currentAction == "AccountManagement" ? "active" : "")">
+                    <a class="nav-link" href="@Url.Action("AccountManagement", "Admin")">
+                        <i class="fas fa-fw fa-users-cog"></i>
+                        <span>Quản lý Tài khoản</span>
+                    </a>
+                </li>
+                <li class="nav-item" @(currentController == "Admin" && currentAction == "SystemAdministration" ? "active" : "")>
+                    <a class="nav-link" href="@Url.Action("SystemAdministration", "Admin")">
+                        <i class="bi bi-gear-cog"></i>
+                        <span>Quản Trị Hệ Thống</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="content-wrapper">
+            <header class="topbar">
+                <div class="user-info d-flex align-items-center">
+                    <span class="mr-4 text-dark font-weight-bold">
+                        <i class="fas fa-user-shield mr-1 text-primary"></i>
+                        Xin chào, @(Session["FullName"] ?? "Quản trị viên")!
+                    </span>
+
+                    <a href="@Url.Action("Logout", "Account")" class="btn btn-sm btn-danger font-weight-bold shadow-sm px-3" style="border-radius: 20px;">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Đăng xuất
+                    </a>
+                </div>
+            </header>
+
+            <main class="main-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <script>
+        $(document).ready(function () {
+            // Lấy đường dẫn hiện tại của trình duyệt
+            var path = window.location.pathname;
+
+            // Xóa hết class active cũ
+            $('.nav-item').removeClass('active');
+
+            // Tìm thẻ <a> có href khớp với path và thêm class active cho thẻ <li> cha của nó
+            $('.nav-item a').each(function () {
+                var href = $(this).attr('href');
+                if (path === href) {
+                    $(this).closest('.nav-item').addClass('active');
+                }
+            });
+        });
+    </script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

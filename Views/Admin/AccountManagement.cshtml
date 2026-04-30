@@ -1,0 +1,217 @@
+﻿@model IEnumerable<QuanLy_CLBSinhVienCNTT.Models.Data.TaiKhoan>
+@{
+    ViewBag.Title = "Quản lý Tài khoản";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<style>
+    .badge-primary {
+        background-color: #0d6efd !important;
+        color: #fff !important;
+    }
+
+    .badge-warning {
+        background-color: #ffc107 !important;
+        color: #000 !important;
+    }
+
+    .badge-danger {
+        background-color: #ff0000 !important;
+        color: #fff !important;
+    }
+
+    .table td, .table th {
+        vertical-align: middle !important;
+    }
+
+    .square-element {
+        border-radius: 4px !important;
+        font-size: 11px;
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="font-weight-bold text-primary">QUẢN LÝ TÀI KHOẢN</h3>
+        <button class="btn btn-primary square-element font-weight-bold shadow" data-toggle="modal" data-target="#addAccountModal">
+            <i class="fas fa-plus mr-1"></i> CẤP TÀI KHOẢN MỚI
+        </button>
+    </div>
+
+    @if (TempData["SuccessMsg"] != null)
+    {<div class="alert alert-success">@TempData["SuccessMsg"]</div>}
+    @if (TempData["ErrorMsg"] != null)
+    {<div class="alert alert-danger">@TempData["ErrorMsg"]</div>}
+
+<div class="card shadow-sm square-element border-0">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0 text-center">
+            <thead class="bg-dark text-white">
+                <tr>
+                    <th>Mã TK</th>
+                    <th>Tên Đăng Nhập</th>
+                    <th>Quyền Hạn</th>
+                    <th>Trạng Thái</th>
+                    <th class="text-right">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><small class="text-muted">@item.MaTK</small></td>
+                        <td class="font-weight-bold">@item.TenDangNhap</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.MaTKBCN))
+                            {
+                                <span class="badge badge-warning p-2 square-element">BAN CHỦ NHIỆM</span>
+                            }
+                            else if (item.PhanQuyen == "Student")
+                            {
+                                <span class="badge badge-primary p-2 square-element">SINH VIÊN</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-danger p-2 square-element">ADMIN</span>
+                            }
+                        </td>
+                        <td>
+                            @if (item.TrangThai == "Active")
+                            {
+                                <span class="text-success"><i class="fas fa-check-circle mr-1"></i>Hoạt động</span>
+                            }
+                            else
+                            {
+                                <span class="text-danger"><i class="fas fa-times-circle mr-1"></i>Đã khóa</span>
+                            }
+                        </td>
+                        <td class="text-right">
+                            <button class="btn btn-sm btn-outline-info" data-toggle="modal" data-target="#assignModal_@item.MaTK" title="Đổi quyền">
+                                <i class="fas fa-user-shield"></i>
+                            </button>
+
+                            <form action="@Url.Action("ToggleStatus", "Admin")" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@item.MaTK" />
+                                <button type="submit" class="btn btn-sm btn-outline-warning">
+                                    <i class="fas @(item.TrangThai == "Active" ? "fa-lock" : "fa-unlock")"></i>
+                                </button>
+                            </form>
+
+                            <form action="@Url.Action("DeleteAccount", "Admin")" method="post" class="d-inline" onsubmit="return confirm('Xóa vĩnh viễn tài khoản này?')">
+                                <input type="hidden" name="id" value="@item.MaTK" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                            </form>
+
+                            <div class="modal fade text-left" id="assignModal_@item.MaTK" tabindex="-1" role="dialog">
+                                <div class="modal-dialog" role="document">
+                                    <div class="modal-content square-element shadow-lg border-0">
+                                        <div class="modal-header bg-info text-white">
+                                            <h5 class="modal-title font-weight-bold">PHÂN QUYỀN: @item.TenDangNhap</h5>
+                                            <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+                                        </div>
+                                        <form action="@Url.Action("AssignRole", "Admin")" method="post">
+                                            <div class="modal-body p-4">
+                                                <input type="hidden" name="MaTK" value="@item.MaTK" />
+
+                                                <div class="form-group mb-3">
+                                                    <label class="font-weight-bold">Chọn loại quyền</label>
+                                                    <select name="RoleType" class="form-control" onchange="toggleBCNSelect(this, '@item.MaTK')">
+                                                        <option value="Student" @(item.PhanQuyen == "Student" ? "selected" : "")>Sinh viên (Student)</option>
+                                                        <option value="Manager" @(!string.IsNullOrEmpty(item.MaTKBCN) ? "selected" : "")>Ban chủ nhiệm (Manager)</option>
+                                                        <option value="Admin" @(string.IsNullOrEmpty(item.PhanQuyen) && string.IsNullOrEmpty(item.MaTKBCN) ? "selected" : "")>Quản trị viên (Admin)</option>
+                                                    </select>
+                                                </div>
+
+                                                <div id="selectBCN_@item.MaTK" class="form-group mb-0" style="display: @(!string.IsNullOrEmpty(item.MaTKBCN) ? "block" : "none");">
+                                                    <label class="font-weight-bold text-info">Gắn với nhân sự BCN nào?</label>
+                                                    <select name="MaTKBCN" class="form-control border-info">
+                                                        @foreach (var bcn in ViewBag.ListBCN)
+                                                        {
+                                                            <option value="@bcn.MaTKBCN" @(item.MaTKBCN == bcn.MaTKBCN ? "selected" : "")>@bcn.TenThanhVienBCN</option>
+                                                        }
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer bg-light">
+                                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                                                <button type="submit" class="btn btn-info font-weight-bold text-white">XÁC NHẬN ĐỔI QUYỀN</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+
+<div class="modal fade" id="addAccountModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content square-element shadow-lg border-0">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title font-weight-bold">CẤP TÀI KHOẢN MỚI</h5>
+                <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <form action="@Url.Action("CreateAccount", "Admin")" method="post">
+                <div class="modal-body p-4">
+                    <div id="step1_Choice" class="text-center py-3">
+                        <p class="font-weight-bold text-muted mb-4">Bạn muốn tạo tài khoản cho ai?</p>
+                        <div class="row">
+                            <div class="col-6"><button type="button" class="btn btn-outline-primary btn-block p-4" onclick="showStep2('Admin')"><i class="fas fa-user-shield fa-2x"></i><br />ADMIN</button></div>
+                            <div class="col-6"><button type="button" class="btn btn-outline-info btn-block p-4" onclick="showStep2('BCN')"><i class="fas fa-user-tie fa-2x"></i><br />BCN</button></div>
+                        </div>
+                    </div>
+                    <div id="step2_Form" style="display: none;">
+                        <button type="button" class="btn btn-link btn-sm mb-3" onclick="backToStep1()"><i class="fas fa-arrow-left"></i> Chọn lại</button>
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Tên đăng nhập</label>
+                            <input type="text" name="username" class="form-control" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Mật khẩu</label>
+                            <input type="password" name="password" class="form-control" required value="123">
+                        </div>
+                        <div id="bcnSelectArea" class="form-group mb-3" style="display: none;">
+                            <label class="font-weight-bold text-info">Gắn với nhân sự BCN (Dựa trên Mã):</label>
+                            <select name="MaTKBCN" class="form-control border-info">
+                                @foreach (var bcn in ViewBag.ListBCN)
+                                {
+                                    <option value="@bcn.MaTKBCN">[@bcn.MaTKBCN] - @bcn.TenThanhVienBCN</option>
+                                }
+                            </select>
+                        </div>
+                        <hr /><button type="submit" class="btn btn-primary btn-block font-weight-bold">XÁC NHẬN TẠO</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Hàm hiện/ẩn danh sách BCN khi chọn quyền Manager
+    function toggleBCNSelect(selectElement, maTK) {
+        var bcnDiv = document.getElementById('selectBCN_' + maTK);
+        if (selectElement.value === 'Manager') {
+            bcnDiv.style.display = 'block';
+        } else {
+            bcnDiv.style.display = 'none';
+        }
+    }
+
+    // JS cho Modal Tạo mới 2 bước (Giữ nguyên của sếp)
+    function showStep2(role) {
+        document.getElementById('step1_Choice').style.display = 'none';
+        document.getElementById('step2_Form').style.display = 'block';
+        document.getElementById('bcnSelectArea').style.display = (role === 'BCN') ? 'block' : 'none';
+    }
+    function backToStep1() {
+        document.getElementById('step1_Choice').style.display = 'block';
+        document.getElementById('step2_Form').style.display = 'none';
+    }
+</script>

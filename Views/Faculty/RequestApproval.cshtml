@@ -1,0 +1,146 @@
+﻿@using QuanLy_CLBSinhVienCNTT.Models.Data
+@{
+    ViewBag.Title = "Phê duyệt Sự kiện & Hoạt động";
+    Layout = "~/Views/Shared/_FacultyLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h3 class="font-weight-bold text-primary text-uppercase mb-4">
+        <i class="fas fa-file-signature mr-2"></i> PHÊ DUYỆT SỰ KIỆN / HOẠT ĐỘNG
+    </h3>
+
+    <ul class="nav nav-tabs mb-4" id="approvalTabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active font-weight-bold" id="pending-tab" data-toggle="tab" href="#pendingList">
+                <i class="fas fa-clock mr-1 text-warning"></i> CHỜ XÉT DUYỆT
+                @if (ViewBag.Pending.Count > 0)
+                {<span class="badge badge-danger ml-1">@ViewBag.Pending.Count</span>}
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link font-weight-bold text-dark" id="history-tab" data-toggle="tab" href="#historyList">
+                <i class="fas fa-history mr-1 text-info"></i> LỊCH SỬ PHẢN HỒI
+            </a>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="approvalTabsContent">
+        <div class="tab-pane fade show active" id="pendingList" role="tabpanel">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0 text-center">
+                        <thead class="bg-primary text-white">
+                            <tr>
+                                <th>Tên Hoạt Động</th>
+                                <th>Thời Gian</th>
+                                <th>Địa Điểm</th>
+                                <th class="text-right">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in ViewBag.Pending)
+                            {
+                                <tr>
+                                    <td class="text-left font-weight-bold text-primary">@item.TenSuKien</td>
+                                    <td>@(item.ThoiGian != null ? item.ThoiGian.ToString("dd/MM/yyyy HH:mm") : "Chưa định")</td>
+                                    <td>@item.DiaDiem</td>
+                                    <td class="text-right">
+                                        <button class="btn btn-sm btn-info shadow-sm" data-toggle="modal" data-target="#detailModal_@item.MaSuKien">
+                                            <i class="fas fa-eye mr-1"></i> Xem & Duyệt
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <div class="modal fade text-left" id="detailModal_@item.MaSuKien" tabindex="-1">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content border-0 shadow-lg">
+                                            <div class="modal-header bg-primary text-white">
+                                                <h5 class="modal-title font-weight-bold">CHI TIẾT KẾ HOẠCH: @item.TenSuKien</h5>
+                                                <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+                                            </div>
+                                            <div class="modal-body p-4">
+                                                <div class="row mb-3">
+                                                    <div class="col-md-6"><strong><i class="fas fa-hashtag mr-2"></i>Mã:</strong> @item.MaSuKien</div>
+                                                    <div class="col-md-6"><strong><i class="fas fa-calendar-alt mr-2"></i>Thời gian:</strong> @item.ThoiGian.ToString("dd/MM/yyyy HH:mm")</div>
+                                                </div>
+                                                <div class="mb-3"><strong><i class="fas fa-map-marker-alt mr-2"></i>Địa điểm:</strong> @item.DiaDiem</div>
+                                                <div class="mb-3">
+                                                    <strong><i class="fas fa-align-left mr-2"></i>Nội dung chi tiết:</strong>
+                                                    <div class="p-3 bg-light mt-2 border rounded" style="white-space: pre-line;">@item.MoTa</div>
+                                                </div>
+
+                                                <hr />
+                                                <div class="d-flex justify-content-end">
+                                                    <form action="@Url.Action("ApproveEvent", "Faculty")" method="post" class="mr-2">
+                                                        <input type="hidden" name="id" value="@item.MaSuKien" />
+                                                        <button type="submit" class="btn btn-success font-weight-bold px-4 shadow-sm"><i class="fas fa-check mr-1"></i> THÔNG QUA</button>
+                                                    </form>
+
+                                                    <button class="btn btn-outline-danger font-weight-bold shadow-sm" data-dismiss="modal" data-toggle="modal" data-target="#rejectModal_@item.MaSuKien">
+                                                        <i class="fas fa-times mr-1"></i> TỪ CHỐI
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="modal fade" id="rejectModal_@item.MaSuKien" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content border-0 shadow-lg">
+                                            <form action="@Url.Action("RejectEvent", "Faculty")" method="post">
+                                                <div class="modal-header bg-danger text-white">
+                                                    <h5 class="modal-title font-weight-bold">LÝ DO KHÔNG THÔNG QUA</h5>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <input type="hidden" name="id" value="@item.MaSuKien" />
+                                                    <textarea name="lyDo" class="form-control" rows="4" placeholder="Nhập lý do phản hồi cho CLB..." required></textarea>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="submit" class="btn btn-danger font-weight-bold text-white px-4">XÁC NHẬN TỪ CHỐI</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="historyList" role="tabpanel">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0 text-center">
+                        <thead class="bg-dark text-white">
+                            <tr>
+                                <th>Tên Hoạt Động</th>
+                                <th>Ngày Tổ Chức</th>
+                                <th>Trạng Thái</th>
+                                <th>Phản Hồi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in ViewBag.Processed)
+                            {
+                                <tr>
+                                    <td class="text-left font-weight-bold">@item.TenSuKien</td>
+                                    <td>@item.ThoiGian.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        @if (item.TrangThai == "Approved")
+                                        {<span class="badge badge-success p-2">ĐÃ THÔNG QUA</span> }
+                                        else
+                                        { <span class="badge badge-danger p-2">KHÔNG THÔNG QUA</span>}
+                                    </td>
+                                    <td class="text-muted small">@item.MoTa</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

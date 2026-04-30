@@ -1,0 +1,57 @@
+﻿@model IEnumerable<QuanLy_CLBSinhVienCNTT.Models.Data.ThamGiaSuKien>
+@{
+    ViewBag.Title = "Trang cá nhân";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <h3 class="font-weight-bold text-primary mb-4">HOẠT ĐỘNG CỦA TÔI</h3>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th>Sự kiện</th>
+                        <th>Thời gian</th>
+                        <th>Địa điểm</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="font-weight-bold">@item.SuKien.TenSuKien</td>
+                            <td>@item.SuKien.ThoiGian.Value.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@item.SuKien.DiaDiem</td>
+                            <td class="text-center">
+                                @if (item.SuKien.ThoiGian > DateTime.Now)
+                                {
+                                    <button class="btn btn-outline-danger btn-sm" onclick="confirmHuy('@item.MaSuKien')">
+                                        <i class="fas fa-trash-alt mr-1"></i> HỦY ĐĂNG KÝ
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary p-2">ĐÃ THAM GIA</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmHuy(id) {
+        if (confirm("Sếp có chắc chắn muốn hủy tham gia sự kiện này không?")) {
+            $.post('@Url.Action("HuyDangKy", "Home")', { maSK: id }, function (res) {
+                alert(res.message);
+                if (res.success) location.reload();
+            });
+        }
+    }
+</script>

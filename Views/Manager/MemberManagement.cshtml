@@ -1,0 +1,285 @@
+﻿@model IEnumerable<QuanLy_CLBSinhVienCNTT.Models.Data.ThamGiaCLB>
+@{
+    ViewBag.Title = "Quản lý & Xét duyệt Thành viên";
+    Layout = "~/Views/Shared/_ManagerLayout.cshtml"; 
+}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+    .badge{
+        color: #000000
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="font-weight-bold text-primary text-uppercase">
+            <i class="fas fa-users-cog mr-2"></i> QUẢN LÝ THÀNH VIÊN
+        </h3>
+    </div>
+
+    @if (TempData["SuccessMsg"] != null)
+    {
+        <div class="alert alert-success shadow-sm square-element mb-4">
+            <i class="fas fa-check-circle mr-2"></i> @TempData["SuccessMsg"]
+        </div>
+    }
+    @if (TempData["ErrorMsg"] != null)
+    {
+        <div class="alert alert-danger shadow-sm square-element mb-4">
+            <i class="fas fa-exclamation-triangle mr-2"></i> @TempData["ErrorMsg"]
+        </div>
+    }
+
+    <ul class="nav nav-pills mb-4" id="memberTabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active font-weight-bold square-element shadow-sm" id="official-tab" data-toggle="pill" href="#official" role="tab">
+                <i class="fas fa-user-check mr-1"></i> THÀNH VIÊN CHÍNH THỨC
+            </a>
+        </li>
+
+        <li class="nav-item ml-2">
+            <a class="nav-link font-weight-bold square-element shadow-sm" id="pending-tab" data-toggle="pill" href="#pending" role="tab">
+                <i class="fas fa-envelope-open-text mr-1"></i> ĐƠN CHỜ DUYỆT
+                @if (Model.Any())
+                {
+                    <span class="badge badge-danger ml-1 shadow-sm">@Model.Count()</span>
+                }
+            </a>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="memberTabsContent">
+        
+        <div class="tab-pane fade show active" id="official" role="tabpanel">
+            <div class="card shadow-sm square-element border-0">
+                <div class="card-body p-0">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <div class="input-group shadow-sm">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-white border-right-0"><i class="fas fa-search text-muted"></i></span>
+                                </div>
+                                <input type="text" id="memberSearch" class="form-control border-left-0" placeholder="Tìm theo Mã sinh viên hoặc Vai trò...">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select id="roleFilter" class="form-control shadow-sm">
+                                <option value="">-- Tất cả vai trò --</option>
+                                <option value="Thành viên">Thành viên</option>
+                                <option value="Trưởng ban">Trưởng ban</option>
+                                <option value="Phó ban">Phó ban</option>
+                                <option value="Chủ nhiệm">Chủ nhiệm/Phó CN</option>
+                            </select>
+                        </div>
+                    </div>
+                    <table class="table table-hover mb-0 text-center" id="memberTable">
+                        <thead class="bg-primary text-white">
+                            <tr>
+                                <th>Mã Sinh Viên (MSSV)</th>
+                                <th>Vai trò</th>
+                                <th>Ngày gia nhập</th>
+                                <th>Trạng thái thẻ</th>
+                                <th class="text-right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.ThanhVienChinhThuc != null)
+                            {
+                                foreach (var tv in ViewBag.ThanhVienChinhThuc)
+                                {
+                                    <!-- Trong vòng lặp foreach của Thành viên chính thức -->
+                                    <tr>
+                                        <td class="font-weight-bold">@tv.MaThanhVien</td>
+                                        <td>
+                                            <span class="badge badge-info p-2">@tv.VaiTro</span>
+                                        </td>
+                                        <td>@(tv.NgayGiaNhap != null ? tv.NgayGiaNhap.ToString("dd/MM/yyyy") : "")</td>
+                                        <td>
+                                            @if (tv.TrangThai == "Active")
+                                            {
+                                                <span class="text-success font-weight-bold"><i class="fas fa-check-circle mr-1"></i> Đang sinh hoạt</span>
+                                            }
+                                            else
+                                            {
+                                                <!-- Hiện màu đỏ nếu bị Admin khóa -->
+                                                <span class="text-danger font-weight-bold"><i class="fas fa-user-lock mr-1"></i> Bị khóa</span>
+                                            }
+                                        </td>
+                                        <td class="text-right">
+                                            <button class="btn btn-sm btn-outline-primary mr-1" data-toggle="modal" data-target="#editModal_@tv.MaThanhVien">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+
+                                            <form action="@Url.Action("DeleteMember", "Manager")" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@tv.MaThanhVien" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                            </form>
+
+                                            <div class="modal fade text-left text-dark" id="editModal_@tv.MaThanhVien" tabindex="-1" role="dialog">
+                                                <div class="modal-dialog" role="document">
+                                                    <div class="modal-content border-0 shadow-lg">
+                                                        <div class="modal-header bg-primary text-white">
+                                                            <h5 class="modal-title font-weight-bold">SỬA VAI TRÒ: @tv.MaThanhVien</h5>
+                                                            <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+                                                        </div>
+                                                        <form action="@Url.Action("EditMember", "Manager")" method="post">
+                                                            <div class="modal-body p-4">
+                                                                <input type="hidden" name="maSV" value="@tv.MaThanhVien" />
+                                                                <div class="form-group mb-0">
+                                                                    <label class="font-weight-bold">Chức vụ/Vai trò mới:</label>
+                                                                    <input type="text" name="vaiTro" class="form-control" value="@tv.VaiTro" required>
+                                                                    @if (tv.TrangThai != "Active")
+                                                                    {
+                                                                        <p class="text-danger small mt-2 mb-0 font-italic">
+                                                                            * Tài khoản này đang bị Admin khóa, bạn chỉ có thể đổi chức vụ nội bộ.
+                                                                        </p>
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer bg-light">
+                                                                <button type="submit" class="btn btn-primary font-weight-bold">LƯU THÔNG TIN</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pending" role="tabpanel">
+            <div class="card shadow-sm square-element border-0">
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="bg-dark text-white">
+                            <tr>
+                                <th width="15%">Thời gian nộp</th>
+                                <th width="20%">Hồ sơ Sinh viên</th>
+                                <th width="20%">Thông tin liên hệ</th>
+                                <th width="30%">Lý do tham gia</th>
+                                <th class="text-right" width="15%">Thao tác BCN</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-5">
+                                        <i class="fas fa-box-open fa-3x mb-3 text-light"></i><br />
+                                        Hiện không có đơn đăng ký nào đang chờ duyệt.
+                                    </td>
+                                </tr>
+                            }
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="badge badge-light border p-2 text-dark font-weight-normal">
+                                            @(item.NgayGui.HasValue ? item.NgayGui.Value.ToString("dd/MM/yyyy HH:mm") : "")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <strong class="text-primary">@item.HoTen</strong><br />
+                                        <span class="badge badge-secondary p-1 mt-1">MSSV: @item.MSSV</span>
+                                    </td>
+                                    <td>
+                                        <small><i class="fas fa-envelope text-info mr-1"></i> @item.Email</small><br />
+                                        <small><i class="fas fa-phone text-success mr-1"></i> @item.SDT</small>
+                                    </td>
+                                    <td>
+                                        <textarea class="form-control bg-white" rows="2" readonly style="font-size: 13px; resize: none;">@item.LyDo</textarea>
+                                    </td>
+                                    <td class="text-right">
+                                        <form action="@Url.Action("DuyetThanhVien", "Manager")" method="post" class="d-inline" onsubmit="return confirm('Xác nhận duyệt và cấp tài khoản cho sinh viên @item.HoTen?');">
+                                            <input type="hidden" name="mssv" value="@item.MSSV" />
+                                            <button type="submit" class="btn btn-sm btn-success shadow-sm mb-1" title="Duyệt & Cấp Nick">
+                                                <i class="fas fa-check mr-1"></i> Duyệt
+                                            </button>
+                                        </form>
+
+                                        <form action="@Url.Action("RejectApplication", "Manager")" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn TỪ CHỐI đơn này?');">
+                                            <input type="hidden" name="mssv" value="@item.MSSV" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger shadow-sm mb-1" title="Từ chối đơn">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<style>
+    /* Chỉnh màu cho Tab */
+    .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+        background-color: #007bff !important;
+        color: white !important;
+    }
+    .nav-pills .nav-link {
+        color: #495057 !important; 
+    }
+    .nav-pills .nav-link:not(.active):hover {
+        color: #007bff !important; 
+        background-color: #f8f9fa !important; 
+    }
+    
+    /* Chống lỗi chữ tàng hình */
+    .table-hover tbody tr:hover td, .table-hover tbody tr:hover th {
+        color: #212529 !important; 
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // 1. Kiểm tra xem web có nhớ sếp đang ở Tab nào không
+        var activeTab = localStorage.getItem('activeMemberTab');
+        if (activeTab) {
+            // Mở lại cái Tab cũ
+            $('#memberTabs a[href="' + activeTab + '"]').tab('show');
+        }
+
+        // 2. Mỗi khi sếp click qua Tab khác -> Lưu lại vào bộ nhớ
+        $('#memberTabs a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+            var targetTab = $(e.target).attr("href"); // Lấy cái ID của Tab sếp vừa bấm
+            localStorage.setItem('activeMemberTab', targetTab); // Nhét vô bộ nhớ
+        });
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        console.log("Hệ thống lọc đã sẵn sàng!"); // Nếu sếp nhấn F12 mà thấy dòng này là code đã chạy
+
+        $("#memberSearch, #roleFilter").on("keyup change", function () {
+            var searchValue = $("#memberSearch").val().toLowerCase();
+            var filterValue = $("#roleFilter").val().toLowerCase();
+
+            console.log("Đang tìm: " + searchValue + " | Lọc: " + filterValue);
+
+            $("#memberTable tbody tr").each(function () {
+                var rowText = $(this).text().toLowerCase();
+
+                // Logic: Nếu dòng đó chứa cả chữ tìm kiếm VÀ chữ được lọc thì hiện, không thì ẩn
+                var isMatchSearch = rowText.indexOf(searchValue) > -1;
+                var isMatchFilter = rowText.indexOf(filterValue) > -1;
+
+                if (isMatchSearch && isMatchFilter) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+        });
+    });
+</script>

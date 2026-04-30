@@ -1,0 +1,143 @@
+﻿@{
+    ViewBag.Title = "Báo cáo thống kê CLB";
+    Layout = "~/Views/Shared/_ManagerLayout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800 text-uppercase font-weight-bold">
+            <i class="fas fa-chart-line mr-2"></i> Báo cáo & Thống kê CLB
+        </h1>
+        <button onclick="window.print()" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+            <i class="fas fa-download fa-sm text-white-50"></i> Xuất báo cáo (PDF)
+        </button>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">TỔNG THU</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@string.Format("{0:N0}", ViewBag.TotalIncome) VNĐ</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-hand-holding-usd fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">TỔNG CHI</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@string.Format("{0:N0}", ViewBag.TotalExpense ?? 0) VND</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-money-check-alt fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">SỐ DƯ TỒN QUỸ</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@string.Format("{0:N0}", ViewBag.Balance ?? 0) VND</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-piggy-bank fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    var ctxBar = document.getElementById("myBarChart");
+    var myBarChart = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            labels: ["Tổng kết tài chính"],
+            datasets: [
+                { label: "Tổng Thu", backgroundColor: "#36b9cc", data: [@ViewBag.TotalIncome] },
+                { label: "Tổng Chi", backgroundColor: "#e74a3b", data: [@ViewBag.TotalExpense] }
+            ]
+        }
+    });
+    </script>
+
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-white">
+                    <h6 class="m-0 font-weight-bold text-primary text-uppercase">So sánh Thu - Chi theo tháng</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="myBarChart" style="height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-white">
+                    <h6 class="m-0 font-weight-bold text-primary text-uppercase">Tỷ lệ duyệt đơn</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="myPieChart" style="height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // 1. BIỂU ĐỒ THU CHI
+    var ctxBar = document.getElementById("myBarChart");
+    var myBarChart = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            // Nhận mảng tháng từ ViewBag
+            labels: @Html.Raw(ViewBag.LabelsThang),
+            datasets: [
+                {
+                    label: "Tiền Thu",
+                    backgroundColor: "#4e73df",
+                    data: @Html.Raw(ViewBag.DataThu)
+                },
+                {
+                    label: "Tiền Chi",
+                    backgroundColor: "#e74a3b",
+                    data: @Html.Raw(ViewBag.DataChi)
+                }
+            ]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // 2. BIỂU ĐỒ TRÒN
+    var ctxPie = document.getElementById("myPieChart");
+    var myPieChart = new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+            labels: ["Đã duyệt", "Chờ duyệt", "Từ chối"],
+            datasets: [{
+                // Nhận các biến đếm từ ViewBag
+                data: [@ViewBag.CountDuyet, @ViewBag.CountCho, @ViewBag.CountTuChoi],
+                backgroundColor: ['#1cc88a', '#f6c23e', '#e74a3b'],
+            }],
+        },
+        options: { cutoutPercentage: 70 }
+    });
+</script>

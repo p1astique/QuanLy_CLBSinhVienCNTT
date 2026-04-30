@@ -1,0 +1,110 @@
+﻿@model IEnumerable<QuanLy_CLBSinhVienCNTT.Models.Data.SuKien>
+
+@{
+    ViewBag.Title = "Quản lý Hoạt động";
+    Layout = "~/Views/Shared/_ManagerLayout.cshtml";
+}
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="font-weight-bold text-primary"><i class="fas fa-calendar-alt mr-2"></i>QUẢN LÝ HOẠT ĐỘNG</h3>
+
+        <button type="button" class="btn btn-success square-element font-weight-bold shadow-sm" data-toggle="modal" data-target="#createModal">
+            <i class="fas fa-plus mr-1"></i> TẠO HOẠT ĐỘNG MỚI
+        </button>
+    </div>
+
+    @if (TempData["SuccessMsg"] != null)
+    {
+        <div class="alert alert-success shadow-sm square-element"><i class="fas fa-check-circle mr-2"></i> @TempData["SuccessMsg"]</div>
+    }
+    @if (TempData["ErrorMsg"] != null)
+    {
+        <div class="alert alert-danger shadow-sm square-element"><i class="fas fa-exclamation-triangle mr-2"></i> @TempData["ErrorMsg"]</div>
+    }
+
+    <div class="card border-0 shadow square-element">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="bg-dark text-white">
+                    <tr>
+                        <th>Mã SK</th>
+                        <th>Tên Hoạt động</th>
+                        <th>Thời Gian</th>
+                        <th>Địa Điểm</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="font-weight-bold">@item.MaSuKien</td>
+                                <td>@item.TenSuKien</td>
+                                <td>@(item.ThoiGian.HasValue ? item.ThoiGian.Value.ToString("dd/MM/yyyy HH:mm") : "Chưa chốt")</td>
+                                <td>@item.DiaDiem</td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("EditActivity", new { id = item.MaSuKien })" class="btn btn-sm btn-warning square-element text-dark" title="Sửa"><i class="fas fa-edit"></i></a>
+                                    <a href="@Url.Action("DeleteActivity", new { id = item.MaSuKien })" class="btn btn-sm btn-danger square-element" title="Xóa" onclick="return confirm('Bạn có chắc chắn muốn xóa sự kiện [@item.TenSuKien] không?')"><i class="fas fa-trash"></i></a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="5" class="text-center text-muted py-4">Chưa có hoạt động nào trong Database</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="createModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content square-element">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title font-weight-bold"><i class="fas fa-plus-circle mr-2"></i>THÊM HOẠT ĐỘNG</h5>
+            </div>
+
+            <form action="@Url.Action("CreateActivity", "Manager")" method="post">
+                <div class="modal-body p-4">
+                    <div class="row">
+                        <div class="col-md-4 form-group mb-3">
+                            <label class="font-weight-bold">Mã Sự Kiện <span class="text-danger">*</span></label>
+                            <input type="text" name="MaSuKien" class="form-control square-element" required placeholder="VD: SK01" />
+                        </div>
+                        <div class="col-md-8 form-group mb-3">
+                            <label class="font-weight-bold">Tên Sự Kiện <span class="text-danger">*</span></label>
+                            <input type="text" name="TenSuKien" class="form-control square-element" required placeholder="Nhập tên sự kiện..." />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 form-group mb-3">
+                            <label class="font-weight-bold">Thời Gian <span class="text-danger">*</span></label>
+                            <input type="datetime-local" name="ThoiGian" class="form-control square-element" required min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"/>
+                        </div>
+                        <div class="col-md-6 form-group mb-3">
+                            <label class="font-weight-bold">Địa Điểm</label>
+                            <input type="text" name="DiaDiem" class="form-control square-element" placeholder="Phòng lab, hội trường..." />
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <label class="font-weight-bold">Mô Tả Chi Tiết</label>
+                        <textarea name="MoTa" class="form-control square-element" rows="3" placeholder="Nội dung sự kiện..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary square-element" data-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-primary square-element font-weight-bold">LƯU HOẠT ĐỘNG</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</div>

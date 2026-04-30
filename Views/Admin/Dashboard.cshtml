@@ -1,0 +1,130 @@
+﻿@{
+    ViewBag.Title = "Bảng Điều Khiển Hệ Thống";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid mt-4 mb-5">
+
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800 font-weight-bold"><i class="fas fa-server mr-2"></i>TỔNG QUAN HỆ THỐNG</h1>
+        <a href="@Url.Action("SystemAdministration", "Admin")" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm square-element">
+            <i class="fas fa-download fa-sm text-white-50"></i> Backup Dữ Liệu
+        </a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2 square-element border-0">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Tổng Tài Khoản</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalAccounts</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-users-cog fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2 square-element border-0">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Nhân sự BCN</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalBCN</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-id-badge fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2 square-element border-0">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Bản ghi Nhật ký (Logs)</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalLogs</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-history fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow square-element border-0 h-100">
+                <div class="card-header py-3 bg-white">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-chart-pie mr-2"></i>Trạng thái Tài khoản</h6>
+                </div>
+                <div class="card-body">
+                    <div style="position: relative; height: 250px; width: 100%;">
+                        <canvas id="accountChart"></canvas>
+                    </div>
+
+                    <div class="mt-4 text-center small">
+                        <span class="mr-2"><i class="fas fa-circle text-success"></i> Đang hoạt động</span>
+                        <span class="mr-2"><i class="fas fa-circle text-secondary"></i> Bị khóa</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 mb-4">
+            <div class="card shadow square-element border-0 h-100">
+                <div class="card-header py-3 bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-danger"><i class="fas fa-list-alt mr-2"></i>Hoạt động gần đây (Logs)</h6>
+                    <a href="@Url.Action("SystemAdministration", "Admin")" class="btn btn-sm btn-outline-danger square-element">Xem toàn bộ</a>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover table-striped mb-0">
+                        <tbody>
+                            @if (ViewBag.RecentLogs != null)
+                            {
+                                foreach (var log in ViewBag.RecentLogs)
+                                {
+                                    <tr>
+                                        <td width="150" class="text-muted small align-middle">
+                                            <i class="fas fa-clock mr-1"></i> @(log.Thoigiang != null ? log.Thoigiang.ToString("dd/MM HH:mm") : "")
+                                        </td>
+                                        <td class="align-middle font-weight-bold text-dark">@log.HoatDong</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Vẽ biểu đồ Doughnut (Tròn rỗng ruột)
+    var ctx = document.getElementById('accountChart').getContext('2d');
+    var accountChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Đang hoạt động', 'Bị khóa'],
+            datasets: [{
+                data: [@ViewBag.ActiveAccounts, @ViewBag.LockedAccounts],
+                backgroundColor: ['#1cc88a', '#858796'], // Xanh lá và Xám
+                hoverBackgroundColor: ['#17a673', '#60616f'],
+                hoverBorderColor: "rgba(234, 236, 244, 1)",
+            }],
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false } // Đã tự làm legend bằng HTML ở dưới
+            },
+            cutout: '70%', // Làm mỏng vòng tròn cho đẹp
+        },
+    });
+</script>

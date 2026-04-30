@@ -1,0 +1,54 @@
+﻿@{
+    ViewBag.Title = ViewBag.Title;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="mb-4">
+                <a href="@Url.Action("StudentProfile", "Home")" class="btn btn-link text-dark p-0">
+                    <i class="fas fa-arrow-left mr-2"></i> Quay lại trang Hồ sơ
+                </a>
+            </div>
+
+            <div class="card square-element border-0 shadow">
+                <div class="card-header bg-dark text-white p-4">
+                    <div class="small text-light mb-1">Đăng lúc: @DateTime.Now.ToString("dd/MM/yyyy HH:mm") • Người gửi: Ban chủ nhiệm</div>
+                    <h3 class="font-weight-bold mb-0">@ViewBag.Title</h3>
+                </div>
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-dark leading-relaxed mb-5" style="font-size: 1.1rem;">
+                        @ViewBag.Content
+                    </div>
+
+                    <hr class="my-4">
+
+                    @if (ViewBag.Type == "CheckIn")
+                    {
+                        <div class="alert bg-light border square-element p-4 text-center">
+                            <h5 class="font-weight-bold text-danger mb-3">BẠN ĐANG CÓ MẶT TẠI BUỔI SINH HOẠT?</h5>
+                            <form method="post" action="@Url.Action("QuickCheckIn", "Home")">
+                                <input type="hidden" name="EventId" value="@ViewBag.EventId" />
+                                <input type="hidden" name="CheckInStudentId" value="@ViewBag.StudentId" />
+                                <button type="submit" class="btn btn-danger btn-lg square-element font-weight-bold px-5 py-3 shadow">
+                                    <i class="fas fa-user-check mr-2"></i> XÁC NHẬN CÓ MẶT NGAY
+                                </button>
+                            </form>
+                            <small class="text-muted mt-3 d-block">Thao tác này sẽ ghi nhận điểm danh cho MSSV @ViewBag.StudentId</small>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted">
+                            <i class="fas fa-info-circle mr-2"></i> Thông báo này chỉ mang tính chất thông tin. Không cần thao tác phản hồi.
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

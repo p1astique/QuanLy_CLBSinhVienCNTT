@@ -1,0 +1,144 @@
+﻿@model IEnumerable<QuanLy_CLBSinhVienCNTT.Models.Data.ThamGiaSuKien>
+
+@{
+    ViewBag.Title = "Hồ sơ sinh viên";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card square-element border-0 shadow-sm text-center p-4">
+                <div class="mb-3">
+                    <img src="https://ui-avatars.com/api/?name=Nguyen+Van+A&size=128&background=4e73df&color=fff" class="img-fluid rounded-circle shadow-sm" alt="Avatar">
+                </div>
+                <h4 class="font-weight-bold text-dark text-uppercase">@ViewBag.StudentName</h4>
+                <p class="text-muted font-weight-bold mb-3">MSSV: @ViewBag.StudentId</p>
+                <hr>
+                <div class="text-left small text-dark">
+                    <p class="mb-2"><i class="fas fa-id-card mr-2 text-primary"></i> <strong>Lớp:</strong> @ViewBag.ClassName</p>
+                    <p class="mb-2"><i class="fas fa-users mr-2 text-primary"></i> <strong>CLB tham gia:</strong> @ViewBag.Clubs</p>
+                    <p class="mb-0"><i class="fas fa-star mr-2 text-warning"></i> <strong>Điểm tích lũy:</strong> <span class="badge badge-success square-element p-1">@ViewBag.Points điểm</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+
+            @if (TempData["CheckInSuccess"] != null)
+            {
+                <div class="alert alert-success square-element font-weight-bold mb-4 shadow-sm border-0" style="border-left: 4px solid #1cc88a !important;">
+                    <i class="fas fa-check-circle mr-2"></i> @TempData["CheckInSuccess"]
+                </div>
+            }
+
+            @if (ViewBag.OngoingEventId != null)
+            {
+                <div class="card square-element border-0 shadow-sm mb-4" style="border-left: 4px solid #f6c23e !important;">
+                    <div class="card-body d-flex flex-column flex-md-row align-items-center justify-content-between">
+                        <div class="mb-3 mb-md-0 text-center text-md-left">
+                            <span class="badge badge-warning text-dark square-element mb-2 px-2 py-1">
+                                <i class="fas fa-broadcast-tower mr-1"></i> SỰ KIỆN ĐANG DIỄN RA
+                            </span>
+                            <h5 class="font-weight-bold text-dark mb-1">@ViewBag.OngoingEventName</h5>
+                            <p class="text-muted small mb-0"><i class="far fa-clock mr-1"></i> Bắt đầu lúc: @ViewBag.OngoingEventTime</p>
+                        </div>
+
+                        <div>
+                            <form method="post" action="@Url.Action("QuickCheckIn", "Home")">
+                                <input type="hidden" name="EventId" value="@ViewBag.OngoingEventId" />
+                                <input type="hidden" name="CheckInStudentId" value="@ViewBag.StudentId" />
+                                <button type="submit" class="btn btn-dark square-element font-weight-bold px-4 py-2 shadow-sm">
+                                    <i class="fas fa-user-check mr-2"></i> ĐIỂM DANH
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="card square-element border-0 shadow-sm">
+                <div class="card-header bg-dark text-white font-weight-bold">
+                    <i class="fas fa-history mr-2"></i> LỊCH SỬ THAM GIA HOẠT ĐỘNG
+                </div>
+
+                <div class="card-body bg-light border-bottom">
+                    @if (ViewBag.ErrorHistory != null)
+                    {
+                        <small class="text-danger mt-2 d-block font-weight-bold"><i class="fas fa-times-circle mr-1"></i> @ViewBag.ErrorHistory</small>
+                    }
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        @if (Model != null)
+                        {
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Tên sự kiện</th>
+                                        <th>Ngày diễn ra</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>@item.SuKien.TenSuKien</td>
+                                            <td>@item.SuKien.ThoiGian.Value.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>
+                                                @if (item.SuKien.ThoiGian > DateTime.Now)
+                                                {
+                                                    <span class="badge badge-success">Sắp diễn ra</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-secondary">Đã kết thúc</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (item.SuKien.ThoiGian > DateTime.Now)
+                                                {
+                                                    <button class="btn btn-danger btn-sm" onclick="xulyHuy('@item.MaSuKien')">
+                                                        <i class="fas fa-times"></i> HỦY ĐĂNG KÝ
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button class="btn btn-light btn-sm" disabled title="Sự kiện đã qua không thể hủy">
+                                                        KHÔNG THỂ HỦY
+                                                    </button>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+
+                            <script>
+    function xulyHuy(id) {
+        if (confirm("Sếp có chắc chắn muốn hủy tham gia sự kiện này không?")) {
+            $.post('@Url.Action("HuyDangKy", "Home")', { maSK: id }, function(res) {
+                alert(res.message);
+                if (res.success) location.reload(); // Load lại trang để cập nhật danh sách
+            });
+        }
+    }
+                            </script>
+                        }
+                        else
+                        {
+                            <div class="p-5 text-center text-muted">
+                                <i class="fas fa-search fa-2x mb-3 text-light"></i>
+                                <p class="mb-0">Vui lòng nhập MSSV và bấm "Xem kết quả" để tải dữ liệu.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

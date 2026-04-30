@@ -1,0 +1,115 @@
+﻿@model QuanLy_CLBSinhVienCNTT.Models.ClubInfo
+@{
+    ViewBag.Title = "Chi tiết Câu lạc bộ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@if (TempData["SuccessMsg"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Tuyệt vời!',
+            text: '@TempData["SuccessMsg"]',
+            confirmButtonColor: '#3085d6'
+        });
+    </script>
+}
+
+<div class="jumbotron text-center bg-dark text-white square-element mt-4 position-relative" style="background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=2070') center/cover; padding: 100px 20px;">
+    <h1 class="display-4 font-weight-bold text-uppercase mb-3">Câu Lạc Bộ Sinh Viên CNTT</h1>
+    <p class="lead mx-auto" style="max-width: 800px;">
+        Đồng hành cùng sinh viên Khoa Công Nghệ Thông Tin trên con đường chinh phục tri thức, rèn luyện kỹ năng và kiến tạo tương lai.
+    </p>
+</div>
+
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <h3 class="font-weight-bold text-primary mb-4"><i class="fas fa-info-circle mr-2"></i>VỀ CHÚNG TÔI</h3>
+            <p class="text-justify" style="font-size: 1.1rem; line-height: 1.8;">
+                Câu lạc bộ Sinh viên Công nghệ Thông tin (IT Club) là tổ chức học thuật và phong trào trực thuộc Khoa CNTT.
+                Chúng tôi tạo ra một môi trường cởi mở, sáng tạo để các bạn sinh viên có thể giao lưu, học hỏi và thực hành
+                những kiến thức đã học trên giảng đường vào các dự án thực tế.
+            </p>
+
+            <h4 class="font-weight-bold mt-5 mb-3">Sứ mệnh & Tầm nhìn</h4>
+            <ul class="list-group list-group-flush square-element shadow-sm mb-4">
+                <li class="list-group-item"><i class="fas fa-check text-success mr-3"></i>Tổ chức các buổi Seminar, Workshop chuyên sâu về lập trình (Web, App, AI).</li>
+                <li class="list-group-item"><i class="fas fa-check text-success mr-3"></i>Xây dựng các nhóm dự án thực tế, giúp sinh viên làm quen với quy trình làm việc Agile/Scrum.</li>
+                <li class="list-group-item"><i class="fas fa-check text-success mr-3"></i>Hỗ trợ sinh viên tham gia các cuộc thi như Hackathon, Olympic Tin học, Nghiên cứu khoa học.</li>
+                <li class="list-group-item"><i class="fas fa-check text-success mr-3"></i>Kết nối sinh viên với các doanh nghiệp IT hàng đầu thông qua các chuyến Company Tour.</li>
+            </ul>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm square-element mb-4">
+                <div class="card-header bg-light font-weight-bold">
+                    <i class="fas fa-address-book mr-2"></i> THÔNG TIN LIÊN HỆ
+                </div>
+                <div class="card-body">
+                    <p><i class="fas fa-map-marker-alt text-danger mr-2"></i> <strong>Văn phòng:</strong> Phòng Đoàn Thanh niên, Tòa A</p>
+                    <p><i class="fas fa-envelope text-primary mr-2"></i> <strong>Email:</strong> itclub@university.edu.vn</p>
+                    <p><i class="fab fa-facebook text-info mr-2"></i> <strong>Fanpage:</strong> fb.com/ITClub.University</p>
+                </div>
+            </div>
+
+            @if (Session["Role"] == null)
+            {
+                <div class="card bg-primary text-white shadow">
+                    <div class="card-body text-center p-4">
+                        <h5 class="font-weight-bold">Bạn đã sẵn sàng?</h5>
+                        <p class="small">Trở thành một phần của IT Club ngay hôm nay để không bỏ lỡ những cơ hội phát triển bản thân tuyệt vời nhất!</p>
+
+                        <button class="btn btn-light text-primary font-weight-bold btn-block mt-3" data-toggle="modal" data-target="#registerModal">
+                            <i class="fas fa-edit mr-1"></i> ĐIỀN ĐƠN ĐĂNG KÝ NGAY
+                        </button>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-success text-center shadow-sm">
+                    <i class="fas fa-check-circle mr-2"></i> Bạn đã là thành viên của CLB!
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal fade text-left text-dark" id="registerModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form action="@Url.Action("RegisterClub", "Home")" method="post">
+                <div class="modal-body p-4">
+                    <h5 class="font-weight-bold mb-3 text-primary">HỒ SƠ GIA NHẬP CLB</h5>
+                    <div class="form-group mb-2">
+                        <label class="small font-weight-bold">MSSV *</label>
+                        <input type="text" name="mssv" class="form-control" required>
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="small font-weight-bold">Họ tên *</label>
+                        <input type="text" name="hoTen" class="form-control" required>
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="small font-weight-bold">Email *</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="small font-weight-bold">Số điện thoại *</label>
+                        <input type="tel" name="sdt" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="small font-weight-bold">Tại sao bạn muốn tham gia? *</label>
+                        <textarea name="lyDo" class="form-control" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary btn-block font-weight-bold">GỬI HỒ SƠ LÊN BCN</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

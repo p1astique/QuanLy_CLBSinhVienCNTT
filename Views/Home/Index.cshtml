@@ -1,0 +1,60 @@
+﻿@{
+    ViewBag.Title = "Trang chủ - CLB IT";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="jumbotron text-center bg-white shadow-sm border-0 square-element mt-4" style="border-bottom: 5px solid #007bff !important;">
+    <img src="https://cdn-icons-png.flaticon.com/512/1055/1055685.png" alt="IT Club Logo" style="width: 120px; height: 120px; margin-bottom: 20px;">
+
+    <h1 class="display-4 font-weight-bold text-dark">Câu Lạc Bộ Sinh Viên CNTT</h1>
+    <p class="lead text-secondary mt-3 mx-auto" style="max-width: 800px;">
+        Nơi hội tụ những đam mê lập trình, công nghệ và sáng tạo. Chúng tôi xây dựng một môi trường học tập, giao lưu và phát triển kỹ năng toàn diện cho sinh viên Khoa Công nghệ Thông tin.
+    </p>
+
+    <hr class="my-4 w-75 mx-auto">
+
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-3">
+            <div class="p-3 bg-light square-element">
+                <h3 class="font-weight-bold text-primary mb-0">@ViewBag.TotalMembers</h3>
+                <span class="text-muted small text-uppercase font-weight-bold">Thành viên</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3 bg-light square-element">
+                <h3 class="font-weight-bold text-warning mb-0">@ViewBag.BoardMembers</h3>
+                <span class="text-muted small text-uppercase font-weight-bold">Ban chủ nhiệm</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3 bg-light square-element">
+                <h3 class="font-weight-bold text-success mb-0">@ViewBag.TotalActivities</h3>
+                <span class="text-muted small text-uppercase font-weight-bold">Hoạt động</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="@Url.Action("Detail", "Home")" class="btn btn-outline-dark btn-lg square-element font-weight-bold px-5 py-3 mr-3 shadow-sm">
+            <i class="fas fa-info-circle mr-2"></i> TÌM HIỂU THÊM
+        </a>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4 text-center mb-4">
+        <i class="fas fa-laptop-code fa-3x text-primary mb-3"></i>
+        <h5 class="font-weight-bold">Chuyên môn vững vàng</h5>
+        <p class="text-muted">Các buổi training định kỳ về Web, App, AI và Data Sciences.</p>
+    </div>
+    <div class="col-md-4 text-center mb-4">
+        <i class="fas fa-users fa-3x text-success mb-3"></i>
+        <h5 class="font-weight-bold">Kết nối cộng đồng</h5>
+        <p class="text-muted">Giao lưu, làm việc nhóm và tham gia các dự án thực tế cùng nhau.</p>
+    </div>
+    <div class="col-md-4 text-center mb-4">
+        <i class="fas fa-trophy fa-3x text-warning mb-3"></i>
+        <h5 class="font-weight-bold">Nhiều giải thưởng</h5>
+        <p class="text-muted">Hỗ trợ thành viên tham gia các cuộc thi Hackathon, Nghiên cứu khoa học.</p>
+    </div>
+</div>

@@ -1,0 +1,125 @@
+﻿@{
+    ViewBag.Title = "Tổng quan Câu lạc bộ";
+    Layout = "~/Views/Shared/_ManagerLayout.cshtml";
+}
+
+<div class="container-fluid mt-4 mb-5">
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-left-success square-element py-2 h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Tổng Thành Viên</div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalMembers</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-users fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-left-info square-element py-2 h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Sự kiện đã tổ chức</div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalEvents</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-calendar-check fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-left-warning square-element py-2 h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Văn bản đã gửi Khoa</div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalDocs</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-envelope fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm mb-4 square-element border-0">
+                <div class="card-header py-3 bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-calendar-alt mr-2"></i>Sự kiện gần đây</h6>
+                    <a href="@Url.Action("ActivityManagement", "Manager")" class="btn btn-sm btn-outline-primary square-element">Chi tiết &rarr;</a>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        @foreach (var sk in ViewBag.RecentEvents)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong class="text-dark">@sk.TenSuKien</strong><br />
+                                    <small class="text-muted"><i class="fas fa-clock mr-1"></i> @(sk.ThoiGian != null ? sk.ThoiGian.ToString("dd/MM/yyyy") : "N/A")</small>
+                                </div>
+                                <span class="badge badge-@(sk.TrangThai == "Approved" ? "success" : "warning") square-element">@sk.TrangThai</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4 square-element border-0">
+                <div class="card-header py-3 bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-info"><i class="fas fa-file-alt mr-2"></i>Văn bản trình Khoa mới nhất</h6>
+                    <a href="@Url.Action("DocumentManagement", "Manager")" class="btn btn-sm btn-outline-info square-element">Chi tiết &rarr;</a>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-borderless mb-0">
+                        <tbody>
+                            @if (ViewBag.RecentDocs != null)
+                            {
+                                foreach (var vb in ViewBag.RecentDocs)
+                                {
+                                    <tr class="border-bottom">
+                                        <td class="p-3"><i class="fas fa-file-contract text-info mr-2"></i> <strong>@vb.MaVanBan</strong> - @vb.LoaiVanBan</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm mb-4 square-element border-0 h-100">
+                <div class="card-header py-3 bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-success"><i class="fas fa-user-plus mr-2"></i>Thành viên mới gia nhập</h6>
+                    <a href="@Url.Action("MemberManagement", "Manager")" class="btn btn-sm btn-outline-success square-element">Quản lý &rarr;</a>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        @foreach (var tv in ViewBag.RecentMembers)
+                        {
+                            <li class="list-group-item d-flex align-items-center p-3">
+                                <div class="mr-3">
+                                    <div class="bg-light text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 font-weight-bold text-dark">MSSV: @tv.MaThanhVien</h6>
+                                    <small class="text-muted">Gia nhập: @(tv.NgayGiaNhap != null ? tv.NgayGiaNhap.ToString("dd/MM/yyyy") : "N/A")</small>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

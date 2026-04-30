@@ -1,0 +1,48 @@
+﻿@{
+    ViewBag.Title = "Tình hình hoạt động";
+    Layout = "~/Views/Shared/_FacultyLayout.cshtml";
+}
+
+<div class="mb-4">
+    <h1 class="h3 text-gray-800" style="font-weight: bold; text-transform: uppercase;">Giám sát hoạt động CLB</h1>
+    <p class="text-muted">Tổng hợp các sự kiện, buổi sinh hoạt đang và sắp diễn ra trong tuần.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card border-0 mb-4" style="box-shadow: 0 .15rem 1.75rem 0 rgba(58,59,69,.15); border-radius: 0;">
+            <div class="card-body p-0">
+                <table class="table table-bordered mb-0">
+                    <thead class="bg-dark text-white">
+                        <tr>
+                            <th style="width: 150px;">Thời gian</th>
+                            <th>Câu lạc bộ</th>
+                            <th>Tên hoạt động</th>
+                            <th>Địa điểm</th>
+                            <th class="text-center">Số SV dự kiến</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="font-weight-bold">15/04/2026</td>
+                            <td>IT Club</td>
+                            <td class="text-primary font-weight-bold">Workshop: ASP.NET MVC Cơ bản</td>
+                            <td>Phòng Lab 04</td>
+                            <td class="text-center">50</td>
+                            <td><span class="text-info font-weight-bold">Sắp diễn ra</span></td>
+                        </tr>
+                        <tr>
+                            <td class="font-weight-bold">16/04/2026</td>
+                            <td>English Club</td>
+                            <td class="text-primary font-weight-bold">Talkshow: English for IT Jobs</td>
+                            <td>Hội trường C</td>
+                            <td class="text-center">150</td>
+                            <td><span class="text-warning font-weight-bold">Đang duyệt cấp phép</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

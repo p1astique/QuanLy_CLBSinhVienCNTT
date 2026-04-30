@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Quản Lý CLB Khoa CNTT</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <div class="container">
+            @Html.ActionLink("Câu Lạc Bộ Công Nghệ Thông Tin", "Index", "Home", new { area = "" }, new { @class = "navbar-brand font-weight-bold text-primary" })
+
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <ul class="navbar-nav mx-auto">
+
+                    <li class="nav-item mx-3">
+                        <a class="nav-link text-dark font-weight-bold" href="@Url.Action("Activities", "Home")">
+                            Sự kiện - Hoạt động
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center">
+                    @if (Session["Role"] == null)
+                    {
+                        <a href="@Url.Action("Login", "Account")" class="btn btn-outline-primary rounded-pill font-weight-bold px-4">
+                            Đăng nhập
+                        </a>
+                    }
+                    else
+                    {
+                        if (Session["Role"].ToString() == "Student")
+                        {
+                            <a href="@Url.Action("StudentProfile", "Home")" class="btn btn-primary rounded-pill font-weight-bold px-3 mr-2">
+                                <i class="fas fa-user-circle mr-1"></i> TRANG CÁ NHÂN
+                            </a>
+                        }
+                        else if (Session["Role"].ToString() == "Admin")
+                        {
+                            <a href="@Url.Action("Dashboard", "Admin")" class="btn btn-danger rounded-pill font-weight-bold px-3 mr-2">
+                                <i class="fas fa-user-shield mr-1"></i> TRANG QUẢN TRỊ
+                            </a>
+                        }
+                        else if (Session["Role"].ToString() == "Manager")
+                        {
+                            <a href="@Url.Action("Index", "Manager")" class="btn btn-info rounded-pill font-weight-bold px-3 mr-2">
+                                <i class="fas fa-user-tie mr-1"></i> QUẢN LÝ CLB
+                            </a>
+                        }
+
+                        <a href="@Url.Action("Logout", "Account")" class="btn btn-outline-danger rounded-pill px-3" onclick="return confirm('Bạn có muốn đăng xuất không?');">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </a>
+                    }
+                </div>
+
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item dropdown ml-3">
+                        <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-bell fa-lg text-dark"></i>
+                            <span class="badge badge-danger badge-counter" style="position: absolute; top: 0; right: 0;">2+</span>
+                        </a>
+
+                        <div class="dropdown-menu dropdown-menu-right shadow-lg border-0 p-0 square-element" aria-labelledby="alertsDropdown" style="width: 320px; position: absolute; right: 0; left: auto; overflow: hidden;">
+                            <h6 class="dropdown-header bg-dark text-white font-weight-bold p-3">
+                                <i class="fas fa-bullhorn mr-2"></i> TRUNG TÂM THÔNG BÁO
+                            </h6>
+
+                            <a class="dropdown-item d-flex align-items-center p-3 border-bottom bg-light" href="@Url.Action("NotificationDetail", "Home", new { id = "NOTI_01" })" style="white-space: normal;">
+                                <div class="mr-3 flex-shrink-0">
+                                    <div class="bg-warning text-dark d-flex align-items-center justify-content-center shadow-sm" style="width: 40px; height: 40px; border-radius: 0;">
+                                        <i class="fas fa-broadcast-tower"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="small text-muted mb-1">14/04/2026 22:19</div>
+                                    <span class="font-weight-bold text-dark" style="line-height: 1.4;">Sự kiện ĐANG DIỄN RA: Sinh hoạt chuyên đề MVC. Bấm để điểm danh!</span>
+                                </div>
+                            </a>
+
+                            <a class="dropdown-item d-flex align-items-center p-3 border-bottom" href="@Url.Action("NotificationDetail", "Home", new { id = "NOTI_02" })" style="white-space: normal;">
+                                <div class="mr-3 flex-shrink-0">
+                                    <div class="bg-success text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 40px; height: 40px; border-radius: 0;">
+                                        <i class="fas fa-check"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="small text-muted mb-1">14/04/2026 08:30</div>
+                                    <span class="text-secondary" style="line-height: 1.4;">Yêu cầu 'Tổ chức Hackathon' của bạn đã được Khoa THÔNG QUA.</span>
+                                </div>
+                            </a>
+
+                            <a class="dropdown-item text-center small text-primary font-weight-bold py-3 bg-white" href="@Url.Action("AllNotifications", "Home")">
+                                Xem tất cả thông báo
+                            </a>
+                        </div>
+                    </li>
+                </ul>
+
+            </div>
+        </div>
+    </nav>
+    <div class="container body-content">
+        @RenderBody()
+        <hr />
+        <footer class="footer text-muted mt-5">
+            <div class="container py-3">
+                &copy; @DateTime.Now.Year - Hệ thống Quản lý Câu lạc bộ Sinh viên - Khoa Công Nghệ Thông Tin
+            </div>
+        </footer>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+</body>
+</html>

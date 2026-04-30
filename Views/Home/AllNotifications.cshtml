@@ -1,0 +1,86 @@
+﻿@model IEnumerable<QuanLy_CLBSinhVienCNTT.Models.NotificationItem>
+
+@{
+    ViewBag.Title = "Trung tâm thông báo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="font-weight-bold text-dark text-uppercase mb-0">
+                    <i class="fas fa-bell mr-2 text-primary"></i> Tất cả thông báo
+                </h2>
+                <button class="btn btn-outline-secondary btn-sm square-element font-weight-bold">
+                    <i class="fas fa-check-double mr-1"></i> Đánh dấu đã đọc tất cả
+                </button>
+            </div>
+
+            <div class="card square-element border-0 shadow-sm">
+                <div class="list-group list-group-flush square-element">
+
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            // Xác định màu sắc icon dựa trên Loại thông báo
+                            string iconClass = "fa-info-circle";
+                            string bgClass = "bg-primary";
+
+                            if (item.Type == "CheckIn")
+                            {
+                                iconClass = "fa-broadcast-tower";
+                                bgClass = "bg-warning";
+                            }
+                            else if (item.Type == "Warning")
+                            {
+                                iconClass = "fa-exclamation-triangle";
+                                bgClass = "bg-danger";
+                            }
+                            else if (item.Type == "Info")
+                            {
+                                iconClass = "fa-check";
+                                bgClass = "bg-success";
+                            }
+
+                            // Xác định in đậm (chưa đọc) hay lợt (đã đọc)
+                            string textStyle = item.IsRead ? "text-muted" : "font-weight-bold text-dark";
+                            string itemBg = item.IsRead ? "bg-white" : "bg-light";
+
+                            <a href="@Url.Action("NotificationDetail", "Home", new { id = item.Id })" class="list-group-item list-group-item-action p-4 border-bottom @itemBg" style="border-radius: 0;">
+                                <div class="d-flex align-items-center">
+                                    <div class="mr-4">
+                                        <div class="@bgClass text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 50px; height: 50px; border-radius: 0;">
+                                            <i class="fas @iconClass fa-lg"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex w-100 justify-content-between">
+                                            <h6 class="mb-1 @textStyle" style="font-size: 1.1rem; line-height: 1.5;">@item.Title</h6>
+                                            <small class="text-muted text-nowrap ml-3">@item.Date.ToString("dd/MM/yyyy")</small>
+                                        </div>
+                                        @if (!item.IsRead)
+                                        {
+                                            <span class="badge badge-danger square-element mt-2">MỚI</span>
+                                        }
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div class="p-5 text-center text-muted">
+                            <i class="far fa-bell-slash fa-3x mb-3 text-light"></i>
+                            <h5>Bạn không có thông báo nào</h5>
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

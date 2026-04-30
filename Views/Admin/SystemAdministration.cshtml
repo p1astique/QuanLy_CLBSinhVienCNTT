@@ -1,0 +1,84 @@
+﻿@model IEnumerable<QuanLy_CLBSinhVienCNTT.Models.Data.NhatKyHeThong>
+@{
+    ViewBag.Title = "Quản trị hệ thống";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4 mb-5">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 square-element h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="mr-4 text-primary"><i class="fas fa-database fa-3x"></i></div>
+                    <div>
+                        <h5 class="font-weight-bold">Sao lưu dữ liệu</h5>
+                        <p class="small text-muted">Tạo bản dự phòng (file .bak) để bảo vệ dữ liệu.</p>
+                        <form action="@Url.Action("BackupDatabase", "Admin")" method="post">
+                            <button type="submit" class="btn btn-primary btn-sm square-element">
+                                <i class="fas fa-download mr-1"></i> BẮT ĐẦU SAO LƯU
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 square-element h-100 bg-light">
+                <div class="card-body d-flex align-items-center">
+                    <div class="mr-4 text-danger"><i class="fas fa-history fa-3x"></i></div>
+                    <div>
+                        <h5 class="font-weight-bold">Phục hồi dữ liệu</h5>
+                        <p class="small text-muted">Khôi phục hệ thống về một thời điểm trong quá khứ.</p>
+                        <form action="@Url.Action("RestoreDatabase", "Admin")" method="post">
+                            <button type="submit" class="btn btn-danger btn-sm square-element" onclick="return confirm('Cảnh báo: Dữ liệu hiện tại sẽ bị ghi đè! Bạn chắc chắn chứ?')">
+                                <i class="fas fa-upload mr-1"></i> PHỤC HỒI NGAY
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 square-element mb-4">
+        <div class="card-body">
+            @using (Html.BeginForm("SystemAdministration", "Admin", FormMethod.Get, new { @class = "form-inline" }))
+            {
+                <input type="text" name="searchString" class="form-control mr-2 square-element" placeholder="Tìm hoạt động..." value="@Request.QueryString["searchString"]" />
+                <label class="mr-2">Từ ngày:</label>
+                <input type="date" name="fromDate" class="form-control mr-2 square-element" value="@Request.QueryString["fromDate"]" />
+                <label class="mr-2">Đến ngày:</label>
+                <input type="date" name="toDate" class="form-control mr-2 square-element" value="@Request.QueryString["toDate"]" />
+                <button type="submit" class="btn btn-dark square-element"><i class="fas fa-search"></i></button>
+                <a href="@Url.Action("SystemAdministration")" class="btn btn-link text-muted">Xóa lọc</a>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow border-0 square-element">
+        <div class="card-header bg-white font-weight-bold">
+            <i class="fas fa-list mr-2"></i>NHẬT KÝ HOẠT ĐỘNG
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th width="120">Mã NK</th>
+                        <th>Nội dung hoạt động</th>
+                        <th width="200">Thời gian</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model)
+                    {
+                        <tr>
+                            <td class="small font-weight-bold text-muted">@log.MaNK</td>
+                            <td>@log.HoatDong</td>
+                            <td class="small">@(log.Thoigiang.HasValue ? log.Thoigiang.Value.ToString("dd/MM/yyyy HH:mm:ss") : "N/A")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
